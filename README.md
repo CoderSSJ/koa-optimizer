@@ -1,91 +1,82 @@
-# KOA Optimizer（开普勒优化算法学习笔记与 Python 实现）
+# koa-optimizer
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/Python-3.9%2B-green.svg)](https://www.python.org/)
+开普勒优化算法（Kepler Optimization Algorithm, KOA）的学习笔记与 Python 实现。
 
-个人学习 **开普勒优化算法（Kepler Optimization Algorithm, KOA）** 时整理的原理笔记与独立 Python 实现。代码仅依赖 `numpy`，内置 7 个经典单目标基准函数、单元测试以及零依赖 SVG 收敛曲线绘制，克隆后即可直接运行。
-
-- 详细算法原理、公式推导与实测记录见：[docs/koa-notes.md](docs/koa-notes.md)
-
-## 项目特性
-
-- **忠实复现论文数学模型**：严格对应原论文 Eq.(4)–Eq.(30)，并修复了引力常数 $\mu(t)$ 与速度缩放因子同名覆盖、种群收敛除零 `NaN` 与指数溢出等数值边界问题。
-- **开箱即用、极简依赖**：仅需 `numpy`，内置纯 Python 半对数 SVG 绘图器，不强制安装 `matplotlib` 或编译 CEC C++/MEX 扩展。
-- **通用优化接口**：支持最小化 / 最大化切换、标量或逐维向量边界、固定随机种子复现。
+- 原理与公式笔记：[docs/koa-notes.md](docs/koa-notes.md)
+- 依赖：Python 3.9+、`numpy`
 
 ## 目录结构
 
 ```text
 koa-optimizer/
 ├── docs/
-│   ├── koa-notes.md                    # KOA 原理学习笔记、公式推导与实测总结
+│   ├── koa-notes.md               # 算法原理与数学模型笔记
 │   └── assets/
-│       └── koa_benchmarks_d10.svg      # 10 维基准测试收敛曲线示例
+│       └── koa_benchmarks_d10.svg # 10 维基准测试收敛曲线
 ├── koa/
-│   ├── __init__.py                     # 公共 API 导出
-│   ├── optimizer.py                    # KOA 核心优化器实现
-│   ├── benchmarks.py                   # 7 个常用单目标基准测试函数
-│   └── plotting.py                     # 零依赖半对数 SVG 收敛曲线绘图
+│   ├── __init__.py
+│   ├── optimizer.py               # KOA 核心实现
+│   ├── benchmarks.py              # 7 个单目标测试函数
+│   └── plotting.py                # 收敛曲线 SVG 导出
 ├── tests/
-│   └── test_koa.py                     # 单元测试
-├── main.py                             # 命令行演示入口
-├── requirements.txt                    # 依赖声明（numpy）
-└── LICENSE                             # MIT 开源协议
+│   └── test_koa.py                # 单元测试
+├── main.py                        # 命令行入口
+├── requirements.txt
+└── LICENSE
 ```
 
-## 快速开始
+## 使用方式
 
-### 1. 安装依赖
+### 安装依赖
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. 运行基准测试演示
+### 运行测试函数
 
 ```bash
-# 运行全部 7 个内置基准测试函数并在 outputs/ 生成收敛曲线
+# 运行全部 7 个内置测试函数，收敛曲线输出至 outputs/
 python3 main.py
 
-# 自定义测试函数、维度与评估预算（例如 30 维 Rastrigin）
+# 指定测试函数、维度、种群规模、最大评估次数与运行次数
 python3 main.py --benchmark rastrigin --dim 30 --pop-size 30 --max-evals 50000 --runs 5
 ```
 
-可选基准函数：`sphere`、`rastrigin`、`zakharov`、`rosenbrock`、`ackley`、`griewank`、`schwefel`（或 `all`）。
+内置测试函数：`sphere`、`rastrigin`、`zakharov`、`rosenbrock`、`ackley`、`griewank`、`schwefel`（传入 `all` 运行全部）。
 
-### 3. 在代码中使用自定义目标函数
+### 调用自定义目标函数
 
 ```python
 import numpy as np
 from koa import optimize_koa
 
-def my_objective(x: np.ndarray) -> float:
+def objective(x: np.ndarray) -> float:
     return float(np.sum((x - 2.0) ** 2))
 
 result = optimize_koa(
-    objective=my_objective,
+    objective=objective,
     dim=10,
-    lb=-10.0,          # 支持标量或长度为 dim 的向量
+    lb=-10.0,
     ub=10.0,
     pop_size=25,
     max_evals=10000,
-    maximize=False,    # 设为 True 可直接求解最大化问题
+    maximize=False,
     seed=42,
 )
 
-print("Best score:", result.best_score)
-print("Best position:", result.best_position)
+print(result.best_score, result.best_position)
 ```
 
-### 4. 运行单元测试
+### 运行单元测试
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-## 10 维基准实测示例
+## 基准测试结果
 
-`python3 main.py --dim 10 --runs 3 --max-evals 15000`（$N = 25$）：
+执行 `python3 main.py --dim 10 --runs 3 --max-evals 15000`（`pop_size=25`）：
 
 | Benchmark | Dim | Best | Mean | Std | AvgTime(s) |
 | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -99,13 +90,10 @@ python3 -m unittest discover -s tests -v
 
 ![KOA Convergence Curves](docs/assets/koa_benchmarks_d10.svg)
 
-## 参考文献
+## 参考论文
 
-> Abdel-Basset, M., Mohamed, R., Azeem, S. A. A., Jameel, M., & Abouhawwash, M. (2023).
-> *Kepler optimization algorithm: A new metaheuristic algorithm inspired by Kepler's laws of planetary motion*.
-> Knowledge-Based Systems, 268, 110454.
-> DOI: [`10.1016/j.knosys.2023.110454`](https://doi.org/10.1016/j.knosys.2023.110454)
+Abdel-Basset, M., Mohamed, R., Azeem, S. A. A., Jameel, M., & Abouhawwash, M. (2023). *Kepler optimization algorithm: A new metaheuristic algorithm inspired by Kepler's laws of planetary motion*. Knowledge-Based Systems, 268, 110454. DOI: [`10.1016/j.knosys.2023.110454`](https://doi.org/10.1016/j.knosys.2023.110454)
 
-## 开源协议
+## License
 
-本仓库中的原创学习笔记与 Python 实现采用 [MIT License](LICENSE) 开源。
+[MIT](LICENSE)
