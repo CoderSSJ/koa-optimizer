@@ -1,6 +1,6 @@
 # 单目标优化算法：开普勒优化算法（KOA）学习笔记
 
-最近整理了一下 **开普勒优化算法（Kepler Optimization Algorithm, KOA）** 的论文与核心模型。它是 Mohamed Abdel-Basset 等人于 2023 年发表在 *Knowledge-Based Systems* 上的一种基于物理规律的元启发式算法：
+最近学习了 **开普勒优化算法（Kepler Optimization Algorithm, KOA）** 的论文与核心模型。它是 Mohamed Abdel-Basset 等人于 2023 年发表在 *Knowledge-Based Systems* 上的一种基于物理规律的元启发式算法：
 
 > Abdel-Basset M, Mohamed R, Azeem S A A, et al. *Kepler optimization algorithm: A new metaheuristic algorithm inspired by Kepler's laws of planetary motion*. Knowledge-Based Systems, 2023, 268: 110454. DOI: [`10.1016/j.knosys.2023.110454`](https://doi.org/10.1016/j.knosys.2023.110454)
 
